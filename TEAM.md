@@ -1,6 +1,6 @@
 # LAB 21 · Nhóm
 
-Tên nhóm: [điền] · Lớp: L3B · Repo: `K5-L3B-Track3-Day21-[TenNhom]-LoRASFT`
+Tên nhóm: LastB · Lớp: L3B · Repo: `K5-L3B-Track3-Day21-LastB-LoRASFT`
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
