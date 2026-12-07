@@ -51,5 +51,8 @@ Nếu train không kịp: dùng kết quả `recorded` của Đức làm kết q
 ## LuuNguyenChiDuc-2A202603923
 
 - Checkpoint đã làm: CP3, CP4
-- Đã làm gì: Chạy so sánh base vs adapted trên cùng 60 task dev với k = 3 (CP3), xử lý lỗi hết bộ nhớ GPU bằng `--batch 4`: base few-shot 0.27, adapted 0.95, regression SQL 0.17 → 0.42. Export GGUF f16 / Q8_0 / Q4_K_M và chạy lại 30 task dev (CP4), thấy Q4_K_M giảm còn 0.83; upload GGUF lên Drive và điền REPORT §3–§5.
+- Đã làm gì: Chạy so sánh base và adapted trên cùng 60 task dev với k = 3 và `--batch 4` (CP3).
+  Base few-shot đạt 0.27, adapted đạt 0.95, regression SQL tăng từ 0.17 lên 0.42.
+  Export GGUF f16, Q8_0, Q4_K_M và chạy lại 30 task dev (CP4); Q4_K_M giảm còn 0.83.
+  Upload GGUF lên Drive và viết REPORT §3-§5.
 - Đóng góp: 50%

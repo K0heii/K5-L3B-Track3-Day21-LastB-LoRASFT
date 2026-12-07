@@ -20,31 +20,48 @@ Loss giảm từ 0.65 (step 5) xuống dưới 0.01 từ khoảng step 60 và da
 | adapted | zero | 0.95 | 3411 |
 | regression: contract còn lại (SQL, few) | base → adapted | 0.1667 → 0.4167 | |
 
-Kết luận: Có. Trên contract A (tool-call), adapted với prompt zero đạt pass^3 = 0.95 so với 0.27 của base ở prompt tốt nhất (few-shot, base zero chỉ 0.07), trên cùng 60 task dev, và tốn ít token hơn khoảng 4 lần (3411 so với 13283 token / task giải được), một phần vì không cần 4 ví dụ trong prompt (1054 so với 1920 token prompt / call). Không thấy regression: contract B (SQL, không train) còn tăng từ 0.17 lên 0.42.
-Phần lớn mức tăng đến từ format: base viết sai khuôn ở 58/180 lượt (format 0.68), adapted đúng khuôn ở cả 180 lượt.
-Chỉ tính các lượt đúng khuôn thì tỉ lệ kết quả khớp tăng ít, từ 50/122 (0.41) lên 83/180 (0.46), đếm từ `trials` trong `results/base-sql-few.json` và `results/adapted-sql-few.json`.
-Vậy adapter chủ yếu dạy model trả lời gọn đúng khuôn, chứ không làm nó giỏi SQL hơn bao nhiêu.
+Kết luận: Có.
+Trên contract A (tool-call), adapted với prompt zero đạt pass^3 = 0.95.
+Base ở prompt tốt nhất (few-shot) chỉ đạt 0.27, còn base zero-shot đạt 0.07.
+Hai bên chấm trên cùng 60 task dev.
+Adapted cũng tốn ít token hơn gần 4 lần: 3411 so với 13283 token cho mỗi task giải được.
+Một phần là vì adapted không cần 4 ví dụ trong prompt (1054 so với 1920 token prompt mỗi lần gọi).
+Không thấy regression: contract B (SQL, không train) tăng từ 0.17 lên 0.42.
+Phần lớn mức tăng này đến từ format.
+Base viết sai khuôn ở 58/180 lượt (format 0.68), còn adapted viết đúng khuôn ở cả 180 lượt.
+Nếu chỉ tính các lượt đúng khuôn, tỉ lệ kết quả khớp đáp án chỉ tăng từ 50/122 (0.41) lên 83/180 (0.46).
+Các số này đếm từ `trials` trong `results/base-sql-few.json` và `results/adapted-sql-few.json`.
+Vậy adapter chủ yếu dạy model trả lời đúng khuôn, chứ không làm nó viết SQL đúng hơn bao nhiêu.
 
 ## 4 · Export
 | file | MB | pass^k |
 |---|---|---|
-| trước export (HF) | — | 0.9667 |
+| trước export (HF) | - | 0.9667 |
 | n21-f16.gguf | 1198.2 | 0.9667 |
 | n21-Q8_0.gguf | 639.4 | 0.9667 |
 | n21-Q4_K_M.gguf | 396.7 | 0.8333 |
 
 Đo trên 30 task dev đầu (k = 3), cùng task IDs với bản HF.
-f16 và Q8_0 giữ nguyên pass^3 0.97 của bản HF.
-Theo từng task, f16 lệch HF ở 2 task (A-0044 từ 3/3 xuống 2/3, A-0179 từ 2/3 lên 3/3) và hai lệch này bù nhau, nên đó là nhiễu lấy mẫu ở temperature 0.7 chứ không phải export làm mất điểm.
-Q4_K_M mất 0.13 pass^3 (0.83; pass^1 từ 0.99 xuống 0.93): hỏng 6/90 lượt so với 1/90 của f16, và cả 6 lượt cùng một lỗi "số xe bị đổi trạng thái = 0, cần 1", tức là model không đổi xe như task yêu cầu.
-Format vẫn 100%, nên lượng tử hoá 4-bit làm hỏng một số quyết định chứ không làm hỏng khuôn trả lời.
-Chat template nằm trong GGUF (`template_in_gguf: true`), và trên cùng 30 task số token prompt / call gần như không đổi (HF 1033, f16 và Q8_0 1032), nên llama-server render prompt giống bản HF.
-Chúng tôi chọn Q8_0 để dùng vì nhỏ bằng nửa f16 mà không mất điểm.
+f16 và Q8_0 giữ nguyên pass^3 0.97 như bản HF.
+Theo từng task, f16 khác HF ở 2 task: A-0044 từ 3/3 xuống 2/3, A-0179 từ 2/3 lên 3/3.
+Hai thay đổi này bù nhau, nên nhiều khả năng đó là nhiễu do lấy mẫu ở temperature 0.7, không phải do export.
+Q4_K_M giảm 0.13 pass^3, xuống 0.83 (pass^1 từ 0.99 xuống 0.93).
+Q4_K_M hỏng 6/90 lượt, còn f16 hỏng 1/90.
+Cả 6 lượt hỏng cùng một lỗi "số xe bị đổi trạng thái = 0, cần 1", tức là model không đổi xe dù task yêu cầu.
+Format của Q4_K_M vẫn 100%.
+Vậy lượng tử hoá 4-bit làm sai một số quyết định, nhưng không làm hỏng khuôn trả lời.
+Chat template nằm trong file GGUF (`template_in_gguf: true`).
+Trên cùng 30 task, số token prompt mỗi lần gọi gần như không đổi (HF 1033, f16 và Q8_0 1032), nên llama-server dựng prompt gần như giống bản HF.
+Chúng tôi chọn Q8_0 vì file chỉ khoảng một nửa f16 (639 so với 1198 MB) mà điểm không giảm trên 30 task này.
 
 ## 5 · Điều chúng tôi chưa chắc
-60 task dev mỗi contract, k = 3, temperature 0.7, một lần train với một seed, nên mỗi pass^k có sai số đáng kể (1 task = 1.7 điểm trên 60 task, 3.3 điểm trên 30 task ở §4).
-Cùng trọng số mà HF và f16 đã lệch nhau ở 2 task, nên khoảng cách 4 task của Q4_K_M là tín hiệu thật nhưng chưa được đo lặp lại.
+Mỗi contract chỉ có 60 task dev, k = 3, temperature 0.7, và chúng tôi chỉ train một lần với một seed.
+Vì vậy mỗi số pass^k có sai số lớn: 1 task bằng 1.7 điểm trên 60 task, và 3.3 điểm trên 30 task ở §4.
+HF và f16 dùng cùng trọng số mà vẫn khác nhau ở 2 task.
+Q4_K_M mất 4 task, nhiều hơn mức đó, nhưng chúng tôi mới đo một lần nên chưa chắc.
 Mọi run đều `live`: adapter do nhóm tự train, không dùng adapter recorded của GV.
-Train và đo đều trên Colab T4; bước 3 chạy với `--batch 4` (mặc định 16 bị hết bộ nhớ GPU ở few-shot), chỉ đổi tốc độ và seed sinh, không đổi task hay k.
-Bước 4 chỉ đo 30 task đầu, và llama-server chạy GGUF trên CPU (`-ngl 0`), nên chỉ so được điểm chứ không so được tốc độ với bản HF.
-Phân tích SQL ở §3 chỉ đếm lại từ `trials`, chưa đọc từng câu SQL sai.
+Train và đo đều chạy trên Colab T4.
+Bước 3 chạy với `--batch 4` thay vì mặc định 16.
+Batch size đổi tốc độ và seed sinh, không đổi task hay k.
+Bước 4 chỉ đo 30 task đầu, và llama-server chạy GGUF trên CPU (`-ngl 0`), nên chúng tôi chỉ so điểm, không so tốc độ với bản HF.
+Phần phân tích SQL ở §3 chỉ đếm lại từ `trials`; chúng tôi chưa đọc từng câu SQL sai.
