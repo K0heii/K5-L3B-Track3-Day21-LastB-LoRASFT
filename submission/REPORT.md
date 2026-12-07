@@ -1,16 +1,27 @@
 # LAB 21 · Báo cáo (1 trang)
 
-Nhóm: LastB (Nguyễn Như Duy An, Lưu Nguyễn Chí Đức) · Máy: Colab T4 · Adapter: live do nhóm train
+Nhóm: LastB (Nguyễn Như Duy An, Lưu Nguyễn Chí Đức) · Máy: Colab T4 · Adapter: do nhóm tự train (live)
 Đường: LogiX · Model: Qwen3-0.6B
 Repo: `K5-L3B-Track3-Day21-LastB-LoRASFT` · Thành viên và đóng góp: xem `TEAM.md`
 Link adapter / GGUF: https://drive.google.com/drive/folders/1NifoIc4wEWDSB1eomxftvXe-t-bWaeyP?usp=sharing (thư mục `n21-lora/` + 3 file `.gguf`) · Công cụ AI đã dùng: Claude Code
 
 ## 1 · Mask audit
-Chỉ quyết định cuối của mỗi dòng mang loss: một `<tool_call>…</tool_call><|im_end|>`, 37 / 1194 token (3.1%) ở row mẫu A-0002. System prompt, luật, schema tool, câu người dùng, các lượt trước và mọi `<tool_response>` bị loại, vì tool result là lời của thế giới chứ không phải của model; train lên nó là dạy model tự bịa observation. Chi tiết và mode `everything` (100% token) ở `submission/mask_audit.md`.
+Mỗi dòng train chỉ tính loss trên quyết định cuối: một `<tool_call>…</tool_call><|im_end|>`.
+Ở dòng mẫu A-0002, phần này là 37 / 1194 token (3.1%).
+System prompt, luật, schema tool, câu của người dùng, các lượt trước và mọi `<tool_response>` không được tính loss.
+Tool result là dữ liệu do database trả về, không phải do model viết ra.
+Nếu train trên nó, model sẽ học cách tự bịa kết quả tool.
+Chi tiết, kèm mode `everything` (tính loss trên 100% token), ở `submission/mask_audit.md`.
 
 ## 2 · Train
-Config: r=16, α=32, target all-linear, lr 2e-4, 1 epoch (10,092,544 tham số train được) · rows: 1040 (3.1% token được tính loss) · thời gian: 12.1 phút (Colab T4, fp16, 130 step, effective batch 8, seed 21). Phễu dữ liệu: 1058 trajectory → 782 sau lọc verdict → 727 sau khử trùng → 1040 dòng (mỗi quyết định một dòng), tách theo `task_id` nên task dev không vào train.
-Loss giảm từ 0.65 (step 5) xuống dưới 0.01 từ khoảng step 60 và dao động 0.001–0.02 tới cuối: model đã thuộc gần như mọi quyết định trong tập train. Loss này chỉ đo trên dữ liệu train, nên không nói được model có làm đúng task chưa gặp hay không, và loss gần 0 còn có thể là dấu hiệu học thuộc; vì vậy chúng tôi không chọn adapter theo loss mà kết luận bằng pass^k trên task dev ở §3.
+Config: r=16, α=32, target all-linear, lr 2e-4, 1 epoch (10,092,544 tham số train được) · rows: 1040 (3.1% token được tính loss) · thời gian: 12.1 phút (Colab T4, fp16, 130 step, effective batch 8, seed 21).
+Dữ liệu đi qua các bước: 1058 trajectory → 782 sau khi lọc theo verdict → 727 sau khi bỏ trùng → 1040 dòng, mỗi quyết định một dòng.
+Dữ liệu được tách theo `task_id`, nên không task dev nào nằm trong tập train.
+Loss giảm từ 0.65 ở step 5 xuống dưới 0.01 từ khoảng step 60, rồi dao động từ 0.001 đến 0.02 tới cuối.
+Tức là model gần như đã thuộc các quyết định trong tập train.
+Loss này chỉ đo trên dữ liệu train, nên không cho biết model có làm đúng task chưa gặp hay không.
+Loss gần 0 còn có thể là dấu hiệu học thuộc.
+Vì vậy chúng tôi không chọn adapter theo loss, mà kết luận bằng pass^k trên task dev ở §3.
 
 ## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = 3)
 
