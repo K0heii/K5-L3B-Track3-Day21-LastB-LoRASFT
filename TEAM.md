@@ -4,8 +4,8 @@ Tên nhóm: LastB · Lớp: L3B · Repo: `K5-L3B-Track3-Day21-LastB-LoRASFT`
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | Nguyễn Như Duy An (trưởng nhóm) | 2A202603783 | Chủ repo · CP1 mask audit · CP2 data + train (Colab Pro) · upload adapter | [có / chưa] |
-| 2 | Lưu Nguyễn Chí Đức | 2A202603923 | CP3 so sánh base vs adapted · CP4 export GGUF · upload GGUF | [có / chưa] |
+| 1 | Nguyễn Như Duy An (trưởng nhóm) | 2A202603783 | Chủ repo · CP1 mask audit · CP2 data + train (Colab Pro) · upload adapter | có |
+| 2 | Lưu Nguyễn Chí Đức | 2A202603923 | CP3 so sánh base vs adapted · CP4 export GGUF · upload GGUF | có |
 
 # Kế hoạch
 
@@ -44,12 +44,12 @@ Nếu train không kịp: dùng kết quả `recorded` của Đức làm kết q
 
 ## NguyenNhuDuyAn-2A202603783
 
-- Checkpoint đã làm: CP1, CP2 (dự kiến)
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: 50% (dự kiến)
+- Checkpoint đã làm: CP1, CP2
+- Đã làm gì: Tạo và quản lý repo nhóm. Chạy mask audit (CP1) và viết nhận xét về phần token mang loss và vì sao tool result bị loại. Train LoRA trên Colab (CP2): chạy smoke rồi train đầy đủ 1040 dòng trong 12.1 phút, lưu adapter lên Drive và điền REPORT §1–§2.
+- Đóng góp: 50%
 
 ## LuuNguyenChiDuc-2A202603923
 
-- Checkpoint đã làm: CP3, CP4 (dự kiến)
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: 50% (dự kiến)
+- Checkpoint đã làm: CP3, CP4
+- Đã làm gì: Chạy so sánh base vs adapted trên cùng 60 task dev với k = 3 (CP3), xử lý lỗi hết bộ nhớ GPU bằng `--batch 4`: base few-shot 0.27, adapted 0.95, regression SQL 0.17 → 0.42. Export GGUF f16 / Q8_0 / Q4_K_M và chạy lại 30 task dev (CP4), thấy Q4_K_M giảm còn 0.83; upload GGUF lên Drive và điền REPORT §3–§5.
+- Đóng góp: 50%
